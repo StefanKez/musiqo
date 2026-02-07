@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musiqo - Music Card Scanner</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: white;
+            font-size: 48px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .home-screen {
+            text-align: center;
+        }
+        
+        .icon-circle {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px;
+            background: linear-gradient(135deg, #f3e7ff 0%, #fce7f3 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .home-screen h2 {
+            font-size: 24px;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+        
+        .home-screen p {
+            color: #6b7280;
+            margin-bottom: 24px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 12px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+        
+        .scanner-view {
+            position: relative;
+        }
+        
+        #video {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .scanner-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .scanner-frame {
+            width: 250px;
+            height: 250px;
+            border: 4px solid white;
+            border-radius: 20px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+        }
+        
+        .scanner-status {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .countdown-view {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 100px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .countdown-number {
+            font-size: 120px;
+            font-weight: bold;
+            color: white;
+            animation: pulse 1s ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        .player-view {
+            text-align: center;
+        }
+        
+        .album-art {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px;
+            background: linear-gradient(135deg, #a78bfa 0%, #ec4899 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(167, 139, 250, 0.4);
+        }
+        
+        .song-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+        
+        .song-artist {
+            color: #6b7280;
+            margin-bottom: 24px;
+        }
+        
+        .progress-container {
+            margin-bottom: 24px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.1s;
+        }
+        
+        .progress-time {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #6b7280;
+        }
+        
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+        
+        .control-btn {
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .control-btn-main {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .control-btn-main:hover {
+            transform: scale(1.05);
+        }
+        
+        .control-btn-secondary {
+            width: 56px;
+            height: 56px;
+            background: #e5e7eb;
+        }
+        
+        .control-btn-secondary:hover {
+            background: #d1d5db;
+        }
+        
+        .error, .success {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+        
+        .error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+        
+        .success {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #16a34a;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 24px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        canvas {
+            display: none;
+        }
+        
+        .debug-info {
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            font-size: 12px;
+            color: #6b7280;
+            text-align: left;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 18V5l12-2v13"></path>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+                Musiqo
+            </h1>
+            <p>Scan a card to play music</p>
+        </div>
+        
+        <div class="card">
+            <!-- Home Screen -->
+            <div id="homeScreen" class="content home-screen">
+                <div class="icon-circle">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                        <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                </div>
+                <h2>Ready to Scan</h2>
+                <p>Point your camera at a Musiqo card</p>
+                <button class="btn btn-primary" onclick="startScanning()">Start Scanning</button>
+                <button class="btn btn-secondary" onclick="testPlay()">Test Play Song</button>
+                <div id="errorMessage" class="error hidden"></div>
+                <div id="successMessage" class="success hidden"></div>
+                <div id="debugInfo" class="debug-info hidden"></div>
+            </div>
+            
+            <!-- Scanner View -->
+            <div id="scannerView" class="scanner-view hidden">
+                <video id="video" autoplay playsinline></video>
+                <canvas id="canvas"></canvas>
+                <div class="scanner-overlay">
+                    <div class="scanner-frame"></div>
+                    <div class="scanner-status" id="scannerStatus">Scanning...</div>
+                </div>
+                <button class="close-btn" onclick="stopScanning()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Countdown View -->
+            <div id="countdownView" class="countdown-view hidden">
+                <div class="countdown-number" id="countdownNumber">3</div>
+            </div>
+            
+            <!-- Player View -->
+            <div id="playerView" class="content player-view hidden">
+                <div class="album-art">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                        <path d="M9 18V5l12-2v13"></path>
+                        <circle cx="6" cy="18" r="3"></circle>
+                        <circle cx="18" cy="16" r="3"></circle>
+                    </svg>
+                </div>
+                <div class="song-title" id="songTitle">Song Title</div>
+                <div class="song-artist" id="songArtist">Artist Name</div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar" onclick="seekAudio(event)">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-time">
+                        <span id="currentTime">0:00</span>
+                        <span id="totalTime">0:00</span>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="control-btn control-btn-main" onclick="togglePlayPause()">
+                        <svg id="playIcon" width="32" height="32" viewBox="0 0 24 24" fill="white">
+                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                        <svg id="pauseIcon" class="hidden" width="32" height="32" viewBox="0 0 24 24" fill="white">
+                            <rect x="6" y="4" width="4" height="16"></rect>
+                            <rect x="14" y="4" width="4" height="16"></rect>
+                        </svg>
+                    </button>
+                    <button class="control-btn control-btn-secondary" onclick="stopPlaying()">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>1 song in library • Ready to play</p>
+        </div>
+    </div>
+    
+    <audio id="audio"></audio>
+    
+    <script>
+        const songLibrary = {
+            'https://files.catbox.moe/cgskj3.mp3': {
+                title: 'Despre Tine',
+                artist: 'Ozone',
+                url: 'https://files.catbox.moe/cgskj3.mp3'
+            }
+        };
+        
+        let stream = null;
+        let scanInterval = null;
+        let isPlaying = false;
+        let currentSong = null;
+        let lastScannedCode = '';
+        
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const audio = document.getElementById('audio');
+        const ctx = canvas.getContext('2d');
+        
+        function testPlay() {
+            const testUrl = 'https://files.catbox.moe/cgskj3.mp3';
+            handleQRDetected(testUrl);
+        }
+        
+        async function startScanning() {
+            try {
+                hideMessages();
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment' } 
+                });
+                
+                video.srcObject = stream;
+                showView('scannerView');
+                
+                scanInterval = setInterval(scanQRCode, 300);
+            } catch (err) {
+                showError('Camera access denied. Please allow camera permissions in your browser settings.');
+            }
+        }
+        
+        function stopScanning() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            if (scanInterval) {
+                clearInterval(scanInterval);
+                scanInterval = null;
+            }
+            showView('homeScreen');
+        }
+        
+        function scanQRCode() {
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height);
+                
+                if (code && code.data !== lastScannedCode) {
+                    lastScannedCode = code.data;
+                    document.getElementById('scannerStatus').textContent = 'QR Code Detected!';
+                    handleQRDetected(code.data);
+                }
+            }
+        }
+        
+        function handleQRDetected(qrData) {
+            stopScanning();
+            
+            // Show what was scanned
+            showDebug('Scanned: ' + qrData);
+            
+            // Try to find song by exact match or by checking if URL is contained
+            let song = songLibrary[qrData];
+            
+            // If not found, try to extract URL from QR data
+            if (!song) {
+                for (let url in songLibrary) {
+                    if (qrData.includes(url) || url.includes(qrData)) {
+                        song = songLibrary[url];
+                        break;
+                    }
+                }
+            }
+            
+            if (song) {
+                showSuccess('Song found!');
+                setTimeout(() => startCountdown(song), 500);
+            } else {
+                showError('QR code not recognized. Scanned: ' + qrData.substring(0, 50) + '...');
+                setTimeout(() => showView('homeScreen'), 3000);
+            }
+        }
+        
+        function startCountdown(song) {
+            showView('countdownView');
+            let count = 3;
+            document.getElementById('countdownNumber').textContent = count;
+            
+            const countInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    document.getElementById('countdownNumber').textContent = count;
+                } else {
+                    clearInterval(countInterval);
+                    playSong(song);
+                }
+            }, 1000);
+        }
+        
+        function playSong(song) {
+            currentSong = song;
+            document.getElementById('songTitle').textContent = song.title;
+            document.getElementById('songArtist').textContent = song.artist;
+            
+            audio.src = song.url;
+            audio.play().then(() => {
+                isPlaying = true;
+                updatePlayPauseIcon();
+                showView('playerView');
+            }).catch(err => {
+                showError('Failed to play song. Error: ' + err.message);
+                setTimeout(() => showView('homeScreen'), 3000);
+            });
+        }
+        
+        function togglePlayPause() {
+            if (isPlaying) {
+                audio.pause();
+                isPlaying = false;
+            } else {
+                audio.play();
+                isPlaying = true;
+            }
+            updatePlayPauseIcon();
+        }
+        
+        function updatePlayPauseIcon() {
+            document.getElementById('playIcon').classList.toggle('hidden', isPlaying);
+            document.getElementById('pauseIcon').classList.toggle('hidden', !isPlaying);
+        }
+        
+        function stopPlaying() {
+            audio.pause();
+            audio.currentTime = 0;
+            isPlaying = false;
+            currentSong = null;
+            updatePlayPauseIcon();
+            showView('homeScreen');
+        }
+        
+        function seekAudio(e) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const percentage = x / rect.width;
+            audio.currentTime = percentage * audio.duration;
+        }
+        
+        function formatTime(seconds) {
+            if (!seconds || isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        function showView(viewId) {
+            ['homeScreen', 'scannerView', 'countdownView', 'playerView'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+        }
+        
+        function showError(message) {
+            hideMessages();
+            const errorEl = document.getElementById('errorMessage');
+            errorEl.textContent = message;
+            errorEl.classList.remove('hidden');
+        }
+        
+        function showSuccess(message) {
+            hideMessages();
+            const successEl = document.getElementById('successMessage');
+            successEl.textContent = message;
+            successEl.classList.remove('hidden');
+        }
+        
+        function showDebug(message) {
+            const debugEl = document.getElementById('debugInfo');
+            debugEl.textContent = message;
+            debugEl.classList.remove('hidden');
+        }
+        
+        function hideMessages() {
+            document.getElementById('errorMessage').classList.add('hidden');
+            document.getElementById('successMessage').classList.add('hidden');
+            document.getElementById('debugInfo').classList.add('hidden');
+        }
+        
+        // Update progress
+        audio.addEventListener('timeupdate', () => {
+            const progress = (audio.currentTime / audio.duration) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('currentTime').textContent = formatTime(audio.currentTime);
+            document.getElementById('totalTime').textContent = formatTime(audio.duration);
+        });
+        
+        audio.addEventListener('ended', () => {
+            isPlaying = false;
+            updatePlayPauseIcon();
+        });
+    </script>
+</body>
+</html>
